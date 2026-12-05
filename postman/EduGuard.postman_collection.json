@@ -1,0 +1,437 @@
+{
+  "info": {
+    "_postman_id": "eduguard-collection-v1",
+    "name": "EduGuard API",
+    "description": "Complete Postman collection for the EduGuard login activity monitor. Import this file and set the baseUrl variable to http://localhost:8080. After calling Login, the session cookie is kept automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Ping",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/ping",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ping"]
+            },
+            "description": "Public health check. Returns {status: ok} if the server is running."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Alice Smith\",\n  \"email\": \"alice@example.com\",\n  \"password\": \"Password1\",\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Register a new STUDENT account. Returns user summary (no passwordHash)."
+          }
+        },
+        {
+          "name": "Register Teacher",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Bob Jones\",\n  \"email\": \"bob@example.com\",\n  \"password\": \"Password1\",\n  \"role\": \"TEACHER\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login as Admin",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@eduguard.local\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Login with the seeded admin account. The session cookie is set automatically."
+          }
+        },
+        {
+          "name": "Login as Student",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student1@eduguard.local\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get My Profile (me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "Get the current user's profile and risk level. Requires a valid session."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "logout"]
+            },
+            "description": "Invalidate the current session. Must be logged in."
+          }
+        }
+      ]
+    },
+    {
+      "name": "My History",
+      "item": [
+        {
+          "name": "My Login History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/login-history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "me", "login-history"]
+            },
+            "description": "Get your own last 10 login attempts. Requires login. Returns time, IP, success, and reason."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "users"],
+              "query": [
+                {"key": "role", "value": "STUDENT", "disabled": true},
+                {"key": "locked", "value": "true", "disabled": true},
+                {"key": "riskLevel", "value": "HIGH", "disabled": true},
+                {"key": "page", "value": "0"},
+                {"key": "size", "value": "10"}
+              ]
+            },
+            "description": "List all users. Optional filters: role, locked, riskLevel. Requires ADMIN."
+          }
+        },
+        {
+          "name": "Unlock User",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/1/unlock",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "users", "1", "unlock"]
+            },
+            "description": "Unlock a locked user account. Replace 1 with the actual user ID. Requires ADMIN."
+          }
+        },
+        {
+          "name": "List Login Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/login-logs?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "login-logs"],
+              "query": [
+                {"key": "email", "value": "student1@eduguard.local", "disabled": true},
+                {"key": "success", "value": "false", "disabled": true},
+                {"key": "from", "value": "2026-01-01T00:00:00", "disabled": true},
+                {"key": "to", "value": "2026-12-31T23:59:59", "disabled": true},
+                {"key": "page", "value": "0"},
+                {"key": "size", "value": "10"}
+              ]
+            },
+            "description": "List login logs, newest first. Optional filters: email, success, from, to. Requires ADMIN."
+          }
+        },
+        {
+          "name": "Export Logs as CSV",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/login-logs/export",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "login-logs", "export"],
+              "query": [
+                {"key": "email", "value": "", "disabled": true},
+                {"key": "success", "value": "", "disabled": true}
+              ]
+            },
+            "description": "Export up to 500 login logs as CSV. Formula-injection cells are prefixed with single-quote. Requires ADMIN."
+          }
+        },
+        {
+          "name": "List Alerts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/alerts?page=0&size=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "alerts"],
+              "query": [
+                {"key": "status", "value": "OPEN", "disabled": true},
+                {"key": "page", "value": "0"},
+                {"key": "size", "value": "10"}
+              ]
+            },
+            "description": "List alerts, newest first. Optional filter: status (OPEN or RESOLVED). Requires ADMIN."
+          }
+        },
+        {
+          "name": "Resolve Alert",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/alerts/1/resolve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "alerts", "1", "resolve"]
+            },
+            "description": "Mark an alert as RESOLVED. Replace 1 with the actual alert ID. Second resolve returns 409. Requires ADMIN."
+          }
+        },
+        {
+          "name": "Security Summary (24h)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/summary?hours=24",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "summary"],
+              "query": [{"key": "hours", "value": "24"}]
+            },
+            "description": "Get a security summary report. hours=1 to 168. Returns counts, top IPs, high-risk users, and plain-English analysis. Requires ADMIN."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative Tests",
+      "item": [
+        {
+          "name": "Login - Wrong Password",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@eduguard.local\",\n  \"password\": \"WrongPassword1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Should return 401 'Invalid email or password'. Does NOT reveal whether the email exists."
+          }
+        },
+        {
+          "name": "Login - Unknown Email",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nobody@example.com\",\n  \"password\": \"Password1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Should return 401 'Invalid email or password' — same message as wrong password to prevent user enumeration."
+          }
+        },
+        {
+          "name": "Trigger Lockout - Wrong Password Attempt 1",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student1@eduguard.local\",\n  \"password\": \"WrongPassword1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Run this 3 times to trigger account lockout and BRUTE_FORCE alert."
+          }
+        },
+        {
+          "name": "Trigger Lockout - Wrong Password Attempt 2",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student1@eduguard.local\",\n  \"password\": \"WrongPassword1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Trigger Lockout - Wrong Password Attempt 3 (locks account)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student1@eduguard.local\",\n  \"password\": \"WrongPassword1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "After this 3rd attempt, the account is locked for 15 minutes and a BRUTE_FORCE alert is created."
+          }
+        },
+        {
+          "name": "Non-Admin Calling Admin Endpoint (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "users"]
+            },
+            "description": "Login as a STUDENT first, then call this. Should return 403 Forbidden."
+          }
+        },
+        {
+          "name": "No Login Calling /api/auth/me (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "Call without logging in first. Should return 401 Unauthorized."
+          }
+        },
+        {
+          "name": "SQL Injection in Email Field",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"' OR '1'='1\",\n  \"password\": \"anything\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "SQL injection attempt. The @Email validator rejects the malformed email (400), and even if it passed, JPA parameterized queries prevent injection."
+          }
+        },
+        {
+          "name": "Register as ADMIN (400)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Hacker\",\n  \"email\": \"hacker@example.com\",\n  \"password\": \"Password1\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Should return 400. Registration cannot create ADMIN accounts."
+          }
+        },
+        {
+          "name": "Weak Password Registration (400)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Weak User\",\n  \"email\": \"weak@example.com\",\n  \"password\": \"abc\",\n  \"role\": \"STUDENT\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Should return 400. Password must be at least 8 chars with one letter and one digit."
+          }
+        }
+      ]
+    }
+  ]
+}

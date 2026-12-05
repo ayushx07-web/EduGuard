@@ -1,0 +1,18 @@
+# Common settings shared by all profiles
+spring:
+  application:
+    name: eduguard
+  jpa:
+    open-in-view: false
+
+server:
+  error:
+    include-stacktrace: never
+
+# Custom EduGuard security settings (read with @Value in services)
+eduguard:
+  max-failed-attempts: 3
+  failed-window-minutes: 5
+  lock-minutes: 15
+  ip-window-minutes: 10
+  ip-distinct-emails-limit: 3
